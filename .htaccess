@@ -1,0 +1,38 @@
+# ─── Notice Board — Root Security Rules ─────────────────────
+# Blocks students from accessing sensitive backend files directly
+
+# Block access to db.php (database credentials)
+<Files "db.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Block access to setup.php after first run (delete it instead, but this is a fallback)
+<Files "setup.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Block directory listing (no one can browse your file list)
+Options -Indexes
+
+# Block access to backup/log files
+<FilesMatch "\.(sql|log|bak|backup|sh|env)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Prevent browsers from sniffing MIME types
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Hide PHP errors from users
+php_flag display_errors off
+php_flag log_errors on
+
+# Default document
+DirectoryIndex index.php display.php
